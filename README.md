@@ -1,4 +1,4 @@
-# experience-skill-library
+# Experience-based skill library
 
 **Agent memory that stores *lessons* instead of *logs*, and measurably improves the agent that reads it.**
 
@@ -82,53 +82,7 @@ retrieved — *open closed containers before concluding an object is absent*,
 
 ## How it fits together
 
-```mermaid
-flowchart TD
-    subgraph collect["1 · Collect"]
-        ENV["envs/household.py<br/>deterministic simulator<br/>hidden objects · step budget"]
-        POL["agent/policy.py<br/>policy conditioned on<br/>5 strategy switches"]
-        ENV <--> POL
-        POL --> TRAJ[("trajectories<br/>success + failure")]
-    end
-
-    subgraph distil["2 · Distil"]
-        ATTR["skillbank/distill.py<br/>AttributionDistiller<br/>success rate on vs off"]
-        TRAJ --> ATTR
-        ATTR -->|"lift ≥ 0.10 everywhere"| GEN["general skills"]
-        ATTR -->|"lift ≥ 0.08 in one category"| TS["task-specific skills"]
-        ATTR -->|"failure signatures"| MIS["lessons"]
-    end
-
-    subgraph bank["3 · Store"]
-        BANK["skillbank/schema.py<br/>SkillBank<br/>dedupe · ids · JSON"]
-        GEN --> BANK
-        TS --> BANK
-        MIS --> BANK
-    end
-
-    subgraph use["4 · Retrieve"]
-        RET["skillbank/retrieval.py<br/>template · lexical TF-IDF"]
-        BANK --> RET
-        RET --> CTX["a few skills,<br/>not a trajectory dump"]
-        CTX -->|"behaviours_from_context"| POL
-    end
-
-    subgraph evolve["5 · Evolve"]
-        EV["skillbank/evolve.py<br/>run validation<br/>group residual failures"]
-        CTX --> EV
-        EV -->|"mine found_at of<br/>successful episodes"| DYN["dyn_* learned search orders"]
-        DYN --> BANK
-    end
-
-    TOK["skillbank/tokens.py<br/>skill context vs raw trajectories"]
-    CTX -.-> TOK
-    TRAJ -.-> TOK
-
-    style BANK fill:#2d3748,color:#fff
-    style TRAJ fill:#4a5568,color:#fff
-    style CTX fill:#2b6cb0,color:#fff
-    style DYN fill:#2f855a,color:#fff
-```
+![Experience-based skill library workflow from envs/household.py to skillbank/tokens.py](docs/architecture.svg)
 
 The loop is genuinely recursive: skills added in round *n* change which tasks
 fail in round *n+1*, so the next round sees a different failure set.
@@ -220,7 +174,7 @@ python cli.py pipeline            # the full four-stage experiment
 No installation step: the runtime is standard library only. For the tests:
 
 ```bash
-pip install -r requirements.txt   # pytest
+python -m pip install -r requirements.txt   # pytest
 pytest                            # 61 tests, well under a second
 ```
 
